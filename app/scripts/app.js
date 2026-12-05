@@ -53,6 +53,13 @@ const app = (() => {
     console.log('[APP] Module initialized');
   }
 
+  function mountFS() {
+    const zfs = new ZenFS.EmscriptenPlugin(undefined, Module.FS);
+    Module.FS.mount(zfs, { root: '/home' }, '/home');
+    Module.FS.mkdir('/mnt');
+    Module.FS.mount(zfs, { root: '/mnt' }, '/mnt');
+  }
+
   function reconnectGamepads() {
     let gamepads = navigator.getGamepads();
     if (typeof gamepads === 'object') gamepads = Object.values(gamepads); // tizen quirk
@@ -90,7 +97,7 @@ const app = (() => {
 
     Module = null;
     await loadCore(core, content);
-    fsManager.mount(Module);
+    mountFS();
     Module.callMain(Module.arguments);
     reconnectGamepads();
     loadingScreen.classList.remove('active');
@@ -104,29 +111,27 @@ const app = (() => {
   (async () => {
     await Promise.all([
       loadCore(),
-      fsManager.init(),
+      ZenFS.init(),
     ]);
 
-    fsManager.mount(Module);
+    mountFS();
 
     console.log('[APP] filesystem initialization successful');
 
     Module.callMain(Module.arguments);
+    if (typeof tizen === 'object') await ZenFS.externalStorageInit();
 
-    // for some unknown reason, setting LIBRARY_PATH in preRun causes some retroarch.cfg paths to be generated wrongly,
-    // so only set it after at least one Module.callMain()
+    // only set LIBRARY_PATH after retroarch dirs are created by Module.callMain()
     ModuleBase.preRun = () => {
       Module.ENV['LIBRARY_PATH'] = Module.corePath;
     };
 
-    loadingScreen.classList.remove('active');
+    // when LIBRARY_PATH points to non-existent path, Emscripten turns that path into the root dir.
+    // this causes issues with relative paths within retroarch.cfg.
+    // so, create a file at LIBRARY_PATH to block that path from becoming a dir.
+    Module.FS.writeFile('/home/web_user/retroarch/cores/dummy_libretro.wasm', new Uint8Array());
 
-    // run this last so it does not block UI
-    try {
-      await externalStorage.init(Module.FS);
-    } catch (error) {
-      console.error('Failed to initialize external storage', error);
-    }
+    loadingScreen.classList.remove('active');
   })();
 
   return {
