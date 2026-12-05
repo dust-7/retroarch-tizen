@@ -5,10 +5,13 @@
 /app/assets/
 /app/Debug/
 /app/Release/
+/app/scripts/zenfs.min.js
 /app/Test/
 /app/.project
 /app/.tproject
 /app/retroarch.js
 /app/retroarch.wasm
+
+/zenfs/node_modules/
 
 /temp/
