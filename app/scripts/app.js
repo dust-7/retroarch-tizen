@@ -58,6 +58,8 @@ const app = (() => {
     Module.FS.mount(zfs, { root: '/home' }, '/home');
     Module.FS.mkdir('/mnt');
     Module.FS.mount(zfs, { root: '/mnt' }, '/mnt');
+
+    console.log('[APP] Filesystem mounted to module');
   }
 
   function reconnectGamepads() {
@@ -116,10 +118,8 @@ const app = (() => {
 
     mountFS();
 
-    console.log('[APP] filesystem initialization successful');
-
     Module.callMain(Module.arguments);
-    if (typeof tizen === 'object') await ZenFS.externalStorageInit();
+    await ZenFS.externalStorageInit();
 
     // only set LIBRARY_PATH after retroarch dirs are created by Module.callMain()
     ModuleBase.preRun = () => {

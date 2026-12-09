@@ -8,14 +8,12 @@ import 'core-js/actual/string/replace-all';
 import { configure, InMemory } from '@zenfs/core';
 import EmscriptenPlugin from '@zenfs/emscripten/plugin.js';
 import { Tizen } from './tizen/backend';
-import { externalStorageInit } from './tizen/external';
+import { init as externalStorageInit } from './tizen/external';
 
 async function init() {
-  const hasTizen = await Tizen.isAvailable();
-
   await configure({
     mounts: {
-      '/home/web_user/retroarch': hasTizen ? {
+      '/home/web_user/retroarch': Tizen.isAvailable() ? {
         backend: Tizen,
         root: 'wgt-private/retroarch',
       } : {
@@ -26,6 +24,8 @@ async function init() {
       },
     },
   });
+
+  console.log('[FS] Filesystem initialized');
 }
 
 export {

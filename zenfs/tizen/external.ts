@@ -84,7 +84,9 @@ function unmount(storageLabel: string) {
   console.log('[FS] Unmounted external storage', storagePath);
 }
 
-export async function externalStorageInit() {
+export async function init() {
+  if (!Tizen.isAvailable()) return;
+
   tizen.filesystem.addStorageStateChangeListener((storage) => {
     if (storage.type !== 'EXTERNAL') return;
 
@@ -110,4 +112,6 @@ export async function externalStorageInit() {
       })).then(() => resolve());
     });
   });
+
+  console.log('[FS] External storage initialized');
 }
