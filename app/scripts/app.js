@@ -118,6 +118,11 @@ const app = (() => {
 
     mountFS();
 
+    // if the first writeFile() from Emscripten to ZenFS points to TizenFS, that file remains cached in vcache,
+    // causing stale reads. this hack works around the issue by being the first writeFile() before Module is run.
+    Module.FS.writeFile('/home/x', new Uint8Array());
+    Module.FS.unlink('/home/x');
+
     Module.callMain(Module.arguments);
     await ZenFS.externalStorageInit();
 
