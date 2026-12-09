@@ -12,6 +12,9 @@
 /app/retroarch.js
 /app/retroarch.wasm
 
+/site/assets
+!/site/assets/cores/.index-dirs
+
 /zenfs/node_modules/
 
 /temp/

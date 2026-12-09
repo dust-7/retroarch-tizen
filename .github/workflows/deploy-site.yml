@@ -90,13 +90,10 @@ jobs:
             echo "$date $crc $f"
           done > .index-extended
 
-      - name: Add content
+      - name: Bundle assets for online updater
         run: |
-          curl -L -o "$RUNNER_TEMP/nightly.7z" https://buildbot.libretro.com/nightly/emscripten/RetroArch.7z
-          7z x "$RUNNER_TEMP/nightly.7z" -o"$RUNNER_TEMP/nightly"
-          while IFS= read -r folder; do
-            cp -r "$RUNNER_TEMP/nightly/retroarch/assets/cores/$folder" site/assets/cores/
-          done < site/assets/cores/.index-dirs
+          chmod +x scripts/bundle-assets.sh
+          scripts/bundle-assets.sh
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
