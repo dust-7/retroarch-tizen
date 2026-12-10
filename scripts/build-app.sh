@@ -9,6 +9,11 @@ TIZEN_STUDIO="$RUNNER_TEMP/tizen-studio"
 TIZEN="$TIZEN_STUDIO/tools/ide/bin/tizen"
 VERSION="${1:-0.1.0}"
 
+# bundle ZenFS script
+cd "$GITHUB_WORKSPACE/zenfs"
+npm ci
+npm run build
+
 # set up Samsung Empscripten SDK
 cd "$RUNNER_TEMP"
 if [ ! -f emscripten.zip ]; then
@@ -26,15 +31,6 @@ cd "$RUNNER_TEMP"
 git clone --depth 1 https://github.com/dust-7/RetroArch.git
 emmake make -C RetroArch -f Makefile.tizen -j$(nproc) HAVE_STATIC_DUMMY=1
 cp RetroArch/retroarch.{js,wasm} "$GITHUB_WORKSPACE/app/"
-
-# add a reduced asset bundle
-cd "$RUNNER_TEMP"
-curl -L -o nightly.7z https://buildbot.libretro.com/nightly/emscripten/RetroArch.7z
-7z x nightly.7z -onightly
-cat nightly/retroarch/assets/frontend/bundle.zip.* > bundle.zip
-unzip -q bundle.zip
-mkdir -p "$GITHUB_WORKSPACE/app/assets/frontend/"
-zip -rq "$GITHUB_WORKSPACE/app/assets/frontend/bundle.zip" bundle/{assets,autoconfig,filters,info}
 
 # set up Tizen Studio
 cd "$RUNNER_TEMP"
