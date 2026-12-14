@@ -65,14 +65,12 @@
     addLog(text);
   };
 
-  window.onerror = function (message, source, lineno, colno, _error) {
-    const text = `Uncaught Error: ${message} (at ${source}:${lineno}:${colno}\n)`;
+  window.addEventListener('error', (event) => {
+    const text = `Uncaught Error: ${event.error && event.error.message || event.message} (at ${event.filename}:${event.lineno}:${event.colno})`;
     addLog(text);
+  });
 
-    return false;
-  };
-
-  window.addEventListener('unhandledrejection', event => {
+  window.addEventListener('unhandledrejection', (event) => {
     const text = `Unhandled rejection: ${event.reason && event.reason.message || event.reason}`;
     addLog(text);
   });

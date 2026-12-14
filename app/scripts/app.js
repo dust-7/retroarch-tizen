@@ -2,7 +2,6 @@
 
 const app = (() => {
   let Module;
-  const loadingScreen = document.getElementById('loading-screen');
   const cores = {
     dummy: { scriptUrl: 'retroarch.js', wasmUrl: 'retroarch.wasm' },
     // gambatte: { scriptUrl: 'gambatte_libretro.js', wasmUrl: 'gambatte_libretro.wasm' },
@@ -76,7 +75,7 @@ const app = (() => {
   }
 
   async function relaunch(corePath, content) {
-    loadingScreen.classList.add('active');
+    loadingScreen.show();
 
     if (!corePath) corePath = ModuleBase.corePath;
     if (!content) content = '--menu';
@@ -102,7 +101,7 @@ const app = (() => {
     mountFS();
     Module.callMain(Module.arguments);
     reconnectGamepads();
-    loadingScreen.classList.remove('active');
+    loadingScreen.hide();
   }
 
   // returns a reference to the current Module
@@ -136,7 +135,7 @@ const app = (() => {
     // so, create a file at LIBRARY_PATH to block that path from becoming a dir.
     Module.FS.writeFile('/home/web_user/retroarch/cores/dummy_libretro.wasm', new Uint8Array());
 
-    loadingScreen.classList.remove('active');
+    loadingScreen.hide();
   })();
 
   return {

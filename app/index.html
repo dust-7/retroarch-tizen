@@ -16,13 +16,19 @@
             <div class="loading-pad"></div>
             <img src="logo.png">
             <div class="loading-pad">
-               <div class="spinner"></div>
+               <div id="loading-spinner"></div>
+               <div id="loading-error" class="hidden">
+                  <h1>Error</h1>
+                  <code id="loading-error-message"></code>
+                  <button id="loading-reload">Reload</button>
+               </div>
             </div>
          </div>
       </div>
    </main>
 
    <script src="scripts/logger.js"></script>
+   <script src="scripts/loading.js"></script>
    <script src="scripts/controller.js"></script>
    <script src="scripts/zenfs.min.js"></script>
    <script src="scripts/app.js"></script>
