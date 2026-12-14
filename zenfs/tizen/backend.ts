@@ -26,7 +26,7 @@ interface DentryOptions {
 
 export class TizenFS extends Sync(FileSystem) {
   private readonly root: string;
-  private nextIno = 1;
+  private nextIno = 1n;
   private dentryCache = new Map<string, Dentry>();
   private readHandle: FileHandle | null = null;
   private writeHandle: FileHandle | null = null;
@@ -259,7 +259,7 @@ export class TizenFS extends Sync(FileSystem) {
 
     // some operations (such as loading a core .wasm) do not call readSync() in chunks, so we chunk manually
     const chunkSize = 512 * 1024; // 512 KB
-    let totalRead = Math.min(end - start, buffer.length);
+    const totalRead = Math.min(end - start, buffer.length);
 
     for (let offset = 0; offset < totalRead; offset += chunkSize) {
       const readSize = offset + chunkSize > totalRead ? totalRead - offset : chunkSize;
@@ -270,7 +270,7 @@ export class TizenFS extends Sync(FileSystem) {
     return totalRead;
   }
 
-  public override writeSync(path: string, buffer: Uint8Array, offset: number): void {
+  public override writeSync(path: string, buffer: Uint8Array, offset: number): number {
     const tizenPath = this.tizenPath(path);
 
     const dentry = this.dentryCache.get(path);
@@ -301,6 +301,8 @@ export class TizenFS extends Sync(FileSystem) {
     } else {
       this.addDentry(path, { isDirectory: false, size: end });
     }
+
+    return buffer.length;
   }
 }
 

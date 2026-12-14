@@ -70,7 +70,7 @@ async function mount(storageLabel: string, isSyncOnce = false) {
   }
 
   // clean up temp mount
-  fs.umount(tempPath);
+  fs.umountSync(tempPath);
   fs.rmdirSync(tempPath);
 }
 
@@ -78,7 +78,7 @@ function unmount(storageLabel: string) {
   const storagePath = `/mnt/${storageLabel}`;
   if (!fs.existsSync(storagePath)) return;
 
-  fs.umount(storagePath);
+  fs.umountSync(storagePath);
   fs.rmdirSync(storagePath);
 
   console.log('[FS] Unmounted external storage', storagePath);
