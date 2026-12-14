@@ -35,6 +35,7 @@ export interface TizenApi {
     moveDirectory(tizenSourcePath: string, tizenDestinationPath: string, overwrite?: boolean, successCallback?: () => void, errorCallback?: (e: any) => void): void;
     rename(tizenPath: string, newName: string, successCallback?: () => void, errorCallback?: (e: any) => void): void;
     listDirectory(tizenPath: string, successCallback: (names: string[], tizenPath: string) => void, errorCallback?: (e: any) => void, filter?: FileFilter): void;
+    toURI(tizenPath: string): string;
     isFile(tizenPath: string): boolean;
     isDirectory(tizenPath: string): boolean;
     pathExists(tizenPath: string): boolean;

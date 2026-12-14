@@ -9,6 +9,7 @@ import { configure, InMemory } from '@zenfs/core';
 import EmscriptenPlugin from '@zenfs/emscripten/plugin.js';
 import { Tizen } from './tizen/backend';
 import { init as externalStorageInit } from './tizen/external';
+import { getCoreURI } from './tizen/utils';
 
 async function init() {
   await configure({
@@ -32,4 +33,5 @@ export {
   init,
   EmscriptenPlugin,
   externalStorageInit,
+  getCoreURI,
 };

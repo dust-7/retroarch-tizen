@@ -2,11 +2,6 @@
 
 const app = (() => {
   let Module;
-  const cores = {
-    dummy: { scriptUrl: 'retroarch.js', wasmUrl: 'retroarch.wasm' },
-    // gambatte: { scriptUrl: 'gambatte_libretro.js', wasmUrl: 'gambatte_libretro.wasm' },
-  };
-
   const ModuleBase = {
     noInitialRun: true,
     retroArchExit: (core, content) => {
@@ -29,13 +24,13 @@ const app = (() => {
   async function loadCore(core = 'dummy', content = '--menu') {
     ModuleBase.arguments = ['-v', content, '-c', '/home/web_user/retroarch/userdata/retroarch.cfg'];
     ModuleBase.corePath = `/home/web_user/retroarch/cores/${core}_libretro.wasm`;
-    ModuleBase.locateFile = () => cores[core].wasmUrl;
+    ModuleBase.locateFile = (path) => core === 'dummy' ? 'retroarch.wasm' : ZenFS.getCoreURI(path);
 
     // load core script
     if (typeof window[`libretro_${core}`] !== 'function') {
       const script = document.createElement('script');
       script.id = `${core}-script`;
-      script.src = cores[core].scriptUrl;
+      script.src = core === 'dummy' ? 'retroarch.js' : ZenFS.getCoreURI(`${core}_libretro.js`);
 
       await new Promise((resolve) => {
         script.onload = resolve;
@@ -82,19 +77,6 @@ const app = (() => {
 
     // parse core name from full path ("/home/web_user/retroarch/cores/NAME_libretro.wasm")
     const core = corePath.split('/').pop().replace('_libretro.wasm', '');
-
-    // read core files before nullifying Module
-    if (!cores[core]) {
-      cores[core] = {};
-
-      const scriptData = Module.FS.readFile(`/home/web_user/retroarch/cores/${core}_libretro.js`);
-      const scriptBlob = new Blob([scriptData], { type: 'text/javascript' });
-      cores[core].scriptUrl = URL.createObjectURL(scriptBlob);
-
-      const wasmData = Module.FS.readFile(`/home/web_user/retroarch/cores/${core}_libretro.wasm`);
-      const wasmBlob = new Blob([wasmData], { type: 'application/wasm' });
-      cores[core].wasmUrl = URL.createObjectURL(wasmBlob);
-    }
 
     Module = null;
     await loadCore(core, content);
