@@ -1,52 +1,87 @@
 #!/bin/bash
 set -e
 
-# GITHUB_WORKSPACE="$(realpath "$(dirname "$0")/..")"
-# RUNNER_TEMP="$GITHUB_WORKSPACE/temp"
-# mkdir -p "$RUNNER_TEMP"
+if [[ -z "${GITHUB_WORKSPACE:-}" ]]; then
+  GITHUB_WORKSPACE="$(realpath "$(dirname "$0")/..")"
+  RUNNER_TEMP="$GITHUB_WORKSPACE/temp"
+  mkdir -p "$RUNNER_TEMP"
+fi
 
-cd "$RUNNER_TEMP"
-curl -L -o nightly.7z https://buildbot.libretro.com/nightly/emscripten/RetroArch.7z
+CONTENT_BASE_URL="https://buildbot.libretro.com/assets/cores"
+FRONTEND="$GITHUB_WORKSPACE/site/assets/frontend"
+mkdir -p "$FRONTEND"
 
 # content
-content_paths=()
-while IFS= read -r folder; do
-  content_paths+=("retroarch/assets/cores/$folder/*")
-done < "$GITHUB_WORKSPACE/site/assets/cores/.index-dirs"
-7z x nightly.7z "${content_paths[@]}"
-mv retroarch/assets/cores/* "$GITHUB_WORKSPACE/site/assets/cores"
+cd "$GITHUB_WORKSPACE/site/assets/cores"
+while IFS= read -r platform; do
+  wget -nv -r -np -nH --cut-dirs=3 -R "index.html*,robots.txt" -P "$platform" "$CONTENT_BASE_URL/$platform/"
+  wget -nv -P "$platform" "$CONTENT_BASE_URL/$platform/.index"
+done < .index-dirs
 
-# repackage bundle.zip
-7z x nightly.7z retroarch/assets/frontend/bundle.zip.*
-cat retroarch/assets/frontend/bundle.zip.* > bundle.zip
-unzip -q bundle.zip \
-  bundle/assets/glui/* \
-  bundle/assets/ozone/{bold,regular}.ttf \
-  bundle/assets/ozone/png/{dark/*,sidebar/*,cursor_border.png,retroarch.png} \
-  bundle/assets/sounds/* \
-  bundle/assets/xmb/monochrome/font.ttf \
-  bundle/assets/xmb/monochrome/png/{achievement-list,add,add-favorite,arrow,battery-*,bluetooth,clock,close,core*,cursor,database,default,default-content,dialog-slice,disc,favorites,favorites-content,file,folder,history,image,images,input_*,key,key-hover,loadstate,menu_*,movie,music,musics,netplay,off,on,pointer,reload,rename,resume,retroarch,run,savestate,screenshot,setting,settings,subsetting,undo,wifi,zip}.png \
-  "bundle/assets/xmb/monochrome/png/Libretro - Pad.png" \
-  "bundle/database/rdb/FBNeo - Arcade Games.rdb" \
-  "bundle/database/rdb/Nintendo - Game Boy Advance.rdb" \
-  "bundle/database/rdb/Nintendo - Game Boy Color.rdb" \
-  "bundle/database/rdb/Nintendo - Game Boy.rdb" \
-  "bundle/database/rdb/Nintendo - Nintendo DS.rdb" \
-  "bundle/database/rdb/Nintendo - Nintendo Entertainment System.rdb" \
-  "bundle/database/rdb/Nintendo - Super Nintendo Entertainment System.rdb" \
-  "bundle/database/rdb/Sega - Mega Drive - Genesis.rdb" \
-  bundle/info/{fbneo,fceumm,gambatte,genesis_plus_gx,melonds,mgba,snes9x}_libretro.info \
-  -d .
+cd "$RUNNER_TEMP"
+wget -nv https://buildbot.libretro.com/assets/frontend/{assets,cheats,database-rdb,info,overlays,shaders_glsl}.zip
 
-printf '%s\n' 'display_name = "No Core"' > bundle/info/dummy_libretro.info
-touch bundle/info/core_info.refresh
+# assets
+rm -rf staging && mkdir staging
+unzip -q assets.zip \
+  glui/* \
+  ozone/* \
+  rgui/* \
+  sounds/* \
+  xmb/monochrome/* \
+  -d staging
+(cd staging && zip -rq .assets.zip . && zip -q "$FRONTEND/assets.zip" .assets.zip)
 
-mkdir -p "$GITHUB_WORKSPACE/site/assets/frontend"
-(cd bundle/assets && zip -rq "$GITHUB_WORKSPACE/site/assets/frontend/assets.zip" .)
-(cd bundle/database/rdb && zip -rq "$GITHUB_WORKSPACE/site/assets/frontend/database-rdb.zip" .)
-(cd bundle/info && zip -rq "$GITHUB_WORKSPACE/site/assets/frontend/info.zip" .)
+# autoconfig (empty zip)
+rm -rf staging && mkdir staging
+7z a "$FRONTEND/autoconfig.zip" staging/* -bso0
 
-# autoconfig.zip (empty zip)
-mkdir -p empty
-rm -rf empty/*
-7z a "$GITHUB_WORKSPACE/site/assets/frontend/autoconfig.zip" empty/*
+# cheats
+rm -rf staging && mkdir staging
+unzip -q cheats.zip \
+  "FBNeo - Arcade Games/"* \
+  "Nintendo - Game Boy/"* \
+  "Nintendo - Game Boy Advance/"* \
+  "Nintendo - Game Boy Color/"* \
+  "Nintendo - Nintendo 64/"* \
+  "Nintendo - Nintendo 64 (Aleck64)/"* \
+  "Nintendo - Nintendo 64 (iQue)/"* \
+  "Nintendo - Nintendo 64 (Unreleased)/"* \
+  "Nintendo - Nintendo DS/"* \
+  "Nintendo - Nintendo Entertainment System/"* \
+  "Nintendo - Super Nintendo Entertainment System/"* \
+  "Sega - Mega Drive - Genesis/"* \
+  -d staging
+(cd staging && zip -rq .cheats.zip . && zip -q "$FRONTEND/cheats.zip" .cheats.zip)
+
+# database-rdb
+rm -rf staging && mkdir staging
+unzip -q database-rdb.zip \
+  "FBNeo - Arcade Games.rdb" \
+  "Nintendo - Game Boy Advance.rdb" \
+  "Nintendo - Game Boy Color.rdb" \
+  "Nintendo - Game Boy.rdb" \
+  "Nintendo - Nintendo DS.rdb" \
+  "Nintendo - Nintendo Entertainment System.rdb" \
+  "Nintendo - Super Nintendo Entertainment System.rdb" \
+  "Sega - Mega Drive - Genesis.rdb" \
+  -d staging
+(cd staging && zip -rq "$FRONTEND/database-rdb.zip" .)
+
+# info
+rm -rf staging && mkdir staging
+unzip -q info.zip core_info.refresh {fbneo,fceumm,gambatte,genesis_plus_gx,melonds,mgba,snes9x}_libretro.info -d staging
+printf '%s\n' 'display_name = "No Core"' > staging/dummy_libretro.info
+(cd staging && zip -rq "$FRONTEND/info.zip" .)
+
+# overlays
+rm -rf staging && mkdir staging
+unzip -q overlays.zip \
+  borders/* \
+  effects/* \
+  -d staging
+(cd staging && zip -rq "$FRONTEND/overlays.zip" .)
+
+# shaders_glsl
+mv shaders_glsl.zip .shaders_glsl.zip
+zip -q "$FRONTEND/shaders_glsl.zip" .shaders_glsl.zip

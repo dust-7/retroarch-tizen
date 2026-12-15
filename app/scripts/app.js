@@ -71,6 +71,8 @@ const app = (() => {
 
   async function relaunch(corePath, content) {
     loadingScreen.show();
+    // wait for loading screen to be displayed
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     if (!corePath) corePath = ModuleBase.corePath;
     if (!content) content = '--menu';
@@ -79,7 +81,12 @@ const app = (() => {
     const core = corePath.split('/').pop().replace('_libretro.wasm', '');
 
     Module = null;
-    await loadCore(core, content);
+
+    await Promise.all([
+      loadCore(core, content),
+      ZenFS.mountAssets(),
+    ]);
+
     mountFS();
     Module.callMain(Module.arguments);
     reconnectGamepads();

@@ -3,6 +3,7 @@
     "build": "esbuild index.ts --bundle --minify --format=iife --global-name=ZenFS --target=chrome69 --outfile=../app/scripts/zenfs.min.js"
   },
   "dependencies": {
+    "@zenfs/archives": "^1.7.0",
     "@zenfs/core": "^3.0.0",
     "@zenfs/emscripten": "^1.1.1",
     "core-js": "^3.51.0"
