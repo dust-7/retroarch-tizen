@@ -32,7 +32,14 @@ source ./emsdk_env.sh
 cd "$RUNNER_TEMP"
 git clone --depth 1 https://github.com/dust-7/RetroArch.git
 emmake make -C RetroArch -f Makefile.tizen -j$(nproc) HAVE_STATIC_DUMMY=1
-cp RetroArch/retroarch.{js,wasm} "$GITHUB_WORKSPACE/app/"
+mv RetroArch/retroarch.{js,wasm} "$GITHUB_WORKSPACE/app/"
+
+# bundle filters
+cd "$RUNNER_TEMP"
+mkdir -p filters/{audio,video}
+mv RetroArch/libretro-common/audio/dsp_filters/*.dsp filters/audio
+mv RetroArch/gfx/video_filters/*.filt filters/video
+(cd filters && zip -rq "$GITHUB_WORKSPACE/app/filters.zip" .)
 
 # set up Tizen Studio
 cd "$RUNNER_TEMP"
