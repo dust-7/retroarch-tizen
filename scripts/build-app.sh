@@ -1,9 +1,11 @@
 #!/bin/bash
 set -e
 
-# GITHUB_WORKSPACE="$(realpath "$(dirname "$0")/..")"
-# RUNNER_TEMP="$GITHUB_WORKSPACE/temp"
-# mkdir -p "$RUNNER_TEMP"
+if [[ -z "${GITHUB_WORKSPACE:-}" ]]; then
+  GITHUB_WORKSPACE="$(realpath "$(dirname "$0")/..")"
+  RUNNER_TEMP="$GITHUB_WORKSPACE/temp"
+  mkdir -p "$RUNNER_TEMP"
+fi
 
 TIZEN_STUDIO="$RUNNER_TEMP/tizen-studio"
 TIZEN="$TIZEN_STUDIO/tools/ide/bin/tizen"
