@@ -1,15 +1,16 @@
 # RetroArch Tizen
 
-This is a Tizen port of RetroArch, for Samsung TVs running Tizen OS 5.5 and above.
+This is a Tizen port of RetroArch, for Samsung TVs running Tizen 5.5 and above.
 
 <img src="docs/images/main-menu.webp" alt="Main Menu" width="800" />
 <img src="docs/images/content-downloader.webp" alt="Content Downloader" width="800" />
 
 ## Features
 
-- **Single unified app experience:** Load cores and contents from RetroArch UI
-- **Local storage:** Download cores and contents once, reload locally
-- **Working online updater:** Download/update cores and free content
+- **Single unified app:** Load cores and contents from RetroArch UI
+- **Local storage:** Download cores and contents once; reload them locally
+- **Working online updater:** Download cores, free content, cheats, overlays, and more
+- **Supports Tizen 5.5+**: Runs on TVs with Tizen 5.5 and above
 
 ## Quick Start
 
@@ -20,12 +21,10 @@ This is a Tizen port of RetroArch, for Samsung TVs running Tizen OS 5.5 and abov
 - To download a core, go to **Main Menu > Load Core > Download a Core**.
 - To download free content, go to **Main Menu > Online Updater > Content Downloader**.
   - Load the content by going to **Main Menu > Load Content > Downloads**.
-- To load your own content, use a USB storage device.
-  - Create a folder named `retroarch` on the root of the device and store your files there.
-  - Plug the device to the TV. All files within `retroarch` will be synced and saved locally.
-  - Load the content by going to **Main Menu > Load Content > Start Directory**.
+- To load your own content, copy your files to a USB device and plug it to the TV.
+  - Load the content by going to **Main Menu > Load Content > / > mnt > removable_sd\***.
 
-## Tips
+## Guide
 
 ### TV remote
 
@@ -51,29 +50,50 @@ If a `retroarch` folder is not found in the root of a storage device, the device
 - To load content from the device, go to **Main Menu > Load Content > / > mnt > removable_sd\***.
 - When the device is unplugged, the mounted folder will be removed.
 
+### Online Updater
+
+You can download additional files from **Main Menu > Online Updater**.
+
+| Label | Description | Zipped* |
+| --- | --- | --- |
+| **Core Downloader** | Cores for running content. ||
+| **Content Downloader** | Free (legal) content. Requires a suitable core to run them. ||
+| **Core Info Files** | Core metadata. Required to run content. ||
+| **Assets** | Icons and fonts for the User Interface. | Yes |
+| **Controller Profiles** | Does nothing. ||
+| **Cheats** | Game cheats for extra lives and such. | Yes |
+| **Databases** | Gives your contents a proper name from the database. ||
+| **Overlays** | Border graphics. ||
+| **GLSL Shaders** | GPU video filters. | Yes |
+
+**\***: Zipped files require an app reload to take effect. Any of the following will work:
+- **Main Menu > Restart**
+- Quitting the app and relaunching it
+- Loading a core or content
+
 ### Console
 
 You can view the console by pressing the **Info** button on your TV remote or **~** (Shift + `) on your keyboard.
 
 ## Benchmarks
 
-Some load times on app v0.2.0 as experienced on a Samsung Q90 series TV:
+Some load times on v0.3.0 as experienced on a Samsung Q90 series TV:
 
 **Fresh install**
 
-- First app run, loading to menu: 22s
+- Load app to menu: 21s
 - Menu restart (no core): 2s
 
 **Gambatte**
 
-- Load Super Mario Land: 20s
+- Load Tetris: 20s
 
 **Genesis-Plus-GX**
 
-- Load Sonic the Hedgehog: 24s
+- Load Sonic the Hedgehog: 20s
 
 **FBNeo**
-- Load Metal Slug: 3m 20s
+- Load Metal Slug: 2m 58s
 
 ## Unstable (v0.x)
 
