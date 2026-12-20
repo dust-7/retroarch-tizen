@@ -95,6 +95,9 @@ Some load times on v0.3.0 as experienced on a Samsung Q90 series TV:
 **FBNeo**
 - Load Metal Slug: 2m 58s
 
+**FBNeo (neogeo subset)**
+- Load Metal Slug: 1m 17s
+
 ## Unstable (v0.x)
 
 This app is still undergoing heavy development and is likely to be unstable. Features may be added, removed, or moved around. The app may crash unexpectedly. If you wish to avoid these early development issues, check back when the release reaches v1.x.
