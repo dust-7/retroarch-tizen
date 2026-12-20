@@ -3,10 +3,10 @@ Fixes following error (introduced in commit 84b9ef052091b8c0885a479f444ae08bd840
 error: undefined symbol: inflateValidate
 
 diff --git a/src/burner/libretro/Makefile b/src/burner/libretro/Makefile
-index 582d5ce66..dccc066a5 100644
+index 61a2864..0d5c7cf 100644
 --- a/src/burner/libretro/Makefile
 +++ b/src/burner/libretro/Makefile
-@@ -415,7 +415,7 @@ else ifeq ($(platform), emscripten)
+@@ -433,7 +433,7 @@ else ifeq ($(platform), emscripten)
  	TARGET := $(TARGET_NAME)_libretro_$(platform).bc
  	ENDIANNESS_DEFINES := -DLSB_FIRST
  	INCLUDE_7Z_SUPPORT = 1
@@ -14,4 +14,4 @@ index 582d5ce66..dccc066a5 100644
 +	EXTERNAL_ZLIB = 0
  	STATIC_LINKING = 1
  	FASTMATH = 0
- 
+ 	ENABLE_RECOMPILER_FRAMEWORK = 0

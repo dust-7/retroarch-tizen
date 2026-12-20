@@ -1,5 +1,7 @@
 [
   { "name": "fbneo", "repo": "FBNeo", "subdir": "src/burner/libretro" },
+  { "name": "fbneo_cps12", "repo": "FBNeo", "subdir": "src/burner/libretro", "extraFlags": "SUBSET=cps12 REGEN_HEADERS=1" },
+  { "name": "fbneo_neogeo", "repo": "FBNeo", "subdir": "src/burner/libretro", "extraFlags": "SUBSET=neogeo REGEN_HEADERS=1" },
   { "name": "fceumm", "repo": "libretro-fceumm", "makefile": "Makefile.libretro" },
   { "name": "gambatte", "repo": "gambatte-libretro" },
   { "name": "genesis_plus_gx", "repo": "Genesis-Plus-GX", "makefile": "Makefile.libretro" },

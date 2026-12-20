@@ -34,8 +34,8 @@ git clone --depth 1 https://github.com/dust-7/RetroArch.git
 cd "$REPO"
 git submodule update --init --depth 1
 # apply patch to core's codebase
-if [[ -f "$GITHUB_WORKSPACE/scripts/patches/$NAME.patch" ]]; then
-    git apply "$GITHUB_WORKSPACE/scripts/patches/$NAME.patch"
+if [[ -f "$GITHUB_WORKSPACE/scripts/patches/$REPO.patch" ]]; then
+    git apply "$GITHUB_WORKSPACE/scripts/patches/$REPO.patch"
 fi
 
 # build core bitcode
@@ -47,7 +47,7 @@ if [[ "$NAME" == "mgba" ]]; then
   mv "build/${NAME}_libretro_emscripten.bc" "$RUNNER_TEMP/RetroArch/libretro_emscripten.bc"
 else
   # make
-  emmake make -C "$SUBDIR" -f "$MAKEFILE" platform=emscripten -j$(nproc)
+  emmake make -C "$SUBDIR" -f "$MAKEFILE" platform=emscripten -j$(nproc) ${EXTRA_FLAGS}
   mv "$SUBDIR/${NAME}_libretro_emscripten.bc" "$RUNNER_TEMP/RetroArch/libretro_emscripten.bc"
 fi
 
