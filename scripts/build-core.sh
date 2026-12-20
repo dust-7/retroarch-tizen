@@ -8,10 +8,11 @@ if [[ -z "${GITHUB_WORKSPACE:-}" ]]; then
 fi
 
 NAME=$1
-REPO=$2
-SUBDIR="${3:-.}"
-MAKEFILE="${4:-Makefile}"
-EXTRA_FLAGS="${5:-}"
+OWNER="${2:-libretro}"
+REPO=$3
+SUBDIR="${4:-.}"
+MAKEFILE="${5:-Makefile}"
+EXTRA_FLAGS="${6:-}"
 
 # set up Samsung Empscripten SDK
 cd "$RUNNER_TEMP"
@@ -27,10 +28,11 @@ source ./emsdk_env.sh
 
 # clone repos
 cd "$RUNNER_TEMP"
-git clone --depth 1 "https://github.com/libretro/${REPO}.git"
+git clone --depth 1 "https://github.com/${OWNER}/${REPO}.git"
 git clone --depth 1 https://github.com/dust-7/RetroArch.git
 
 cd "$REPO"
+git submodule update --init --depth 1
 # apply patch to core's codebase
 if [[ -f "$GITHUB_WORKSPACE/scripts/patches/$NAME.patch" ]]; then
     git apply "$GITHUB_WORKSPACE/scripts/patches/$NAME.patch"

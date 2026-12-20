@@ -60,6 +60,7 @@ jobs:
     uses: ./.github/workflows/build-core.yml
     with:
       name: ${{ matrix.item.name }}
+      owner: ${{ matrix.item.owner }}
       repo: ${{ matrix.item.repo }}
       subdir: ${{ matrix.item.subdir }}
       makefile: ${{ matrix.item.makefile }}

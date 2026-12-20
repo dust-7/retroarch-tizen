@@ -51,6 +51,7 @@ unzip -q cheats.zip \
   "Nintendo - Nintendo Entertainment System/"* \
   "Nintendo - Super Nintendo Entertainment System/"* \
   "Sega - Mega Drive - Genesis/"* \
+  "Sony - PlayStation/"* \
   -d staging
 (cd staging && zip -rq .cheats.zip . && zip -q "$FRONTEND/cheats.zip" .cheats.zip)
 
@@ -65,12 +66,14 @@ unzip -q database-rdb.zip \
   "Nintendo - Nintendo Entertainment System.rdb" \
   "Nintendo - Super Nintendo Entertainment System.rdb" \
   "Sega - Mega Drive - Genesis.rdb" \
+  "Sony - PlayStation.rdb" \
   -d staging
 (cd staging && zip -rq "$FRONTEND/database-rdb.zip" .)
 
 # info
 rm -rf staging && mkdir staging
-unzip -q info.zip core_info.refresh {fbneo,fceumm,gambatte,genesis_plus_gx,melonds,mgba,snes9x}_libretro.info -d staging
+mapfile -t core_names < <(jq -r '.[].name' "$GITHUB_WORKSPACE/scripts/cores.json")
+unzip -q info.zip core_info.refresh "${core_names[@]/%/_libretro.info}" -d staging
 printf '%s\n' 'display_name = "No Core"' > staging/dummy_libretro.info
 (cd staging && zip -rq "$FRONTEND/info.zip" .)
 

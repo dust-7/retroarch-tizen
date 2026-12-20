@@ -7,6 +7,9 @@ on:
         required: true
         type: string
         default: 'gambatte'
+      owner:
+        required: false
+        type: string
       repo:
         required: true
         type: string
@@ -28,6 +31,9 @@ on:
     inputs:
       name:
         required: true
+        type: string
+      owner:
+        required: false
         type: string
       repo:
         required: true
@@ -92,13 +98,14 @@ jobs:
         id: build
         env:
           NAME: ${{ inputs.name }}
+          OWNER: ${{ inputs.owner }}
           REPO: ${{ inputs.repo }}
           SUBDIR: ${{ inputs.subdir }}
           MAKEFILE: ${{ inputs.makefile }}
           EXTRA_FLAGS: ${{ inputs.extra_flags }}
         run: |
           chmod +x scripts/build-core.sh
-          scripts/build-core.sh "$NAME" "$REPO" "$SUBDIR" "$MAKEFILE" "$EXTRA_FLAGS"
+          scripts/build-core.sh "$NAME" "$OWNER" "$REPO" "$SUBDIR" "$MAKEFILE" "$EXTRA_FLAGS"
 
       - name: Save core to cache
         uses: actions/cache/save@v6
