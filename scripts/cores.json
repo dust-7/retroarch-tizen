@@ -8,5 +8,6 @@
   { "name": "melonds", "repo": "melonDS" },
   { "name": "mgba", "repo": "mgba", "makefile": "Makefile.libretro", "extraFlags": "-DLIBMGBA_ONLY=ON -DBUILD_LIBRETRO=ON" },
   { "name": "pcsx_rearmed", "owner": "notaz", "repo": "pcsx_rearmed", "makefile": "Makefile.libretro" },
-  { "name": "snes9x", "repo": "snes9x", "subdir": "libretro" }
+  { "name": "snes9x", "repo": "snes9x", "subdir": "libretro" },
+  { "name": "vba_next", "repo": "vba-next" }
 ]
