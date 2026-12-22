@@ -238,7 +238,7 @@ export class TizenFS extends Sync(FileSystem) {
   }
 
   public override syncSync(): void {
-    // do nothing
+    if (this.writeHandle) this.writeHandle.sync();
   }
 
   public override readSync(path: string, buffer: Uint8Array, start: number, end: number): number {

@@ -4,6 +4,12 @@ const app = (() => {
   let Module;
   const ModuleBase = {
     noInitialRun: true,
+    retroArchSend: function (msg) {
+      this.EmscriptenSendCommand(msg);
+    },
+    retroArchRecv: function () {
+      return this.EmscriptenReceiveCommandReply();
+    },
     retroArchExit: (core, content) => {
       // "Quit"
       if (core === 0) {
@@ -112,7 +118,6 @@ const app = (() => {
     Module.FS.unlink('/home/x');
 
     Module.callMain(Module.arguments);
-    await ZenFS.externalStorageInit();
 
     // only set LIBRARY_PATH after retroarch dirs are created by Module.callMain()
     ModuleBase.preRun = () => {
@@ -125,6 +130,8 @@ const app = (() => {
     Module.FS.writeFile('/home/web_user/retroarch/cores/dummy_libretro.wasm', new Uint8Array());
 
     loadingScreen.hide();
+
+    ZenFS.externalStorageInit();
   })();
 
   return {

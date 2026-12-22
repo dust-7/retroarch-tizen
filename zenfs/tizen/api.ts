@@ -6,6 +6,7 @@ export interface FileHandle {
   seek(offset: number, whence?: 'BEGIN' | 'CURRENT' | 'END'): number;
   readData(size?: number): Uint8Array;
   writeData(data: Uint8Array): void;
+  sync(): void;
   close(): void;
 }
 
