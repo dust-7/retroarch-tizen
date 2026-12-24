@@ -33,15 +33,15 @@ index 3452ed9..ae10b04 100644
  # Windows
  else
 diff --git a/frontend/cspace.c b/frontend/cspace.c
-index 3efd19f..f64cc07 100644
+index 275d67e..7327b42 100644
 --- a/frontend/cspace.c
 +++ b/frontend/cspace.c
 @@ -60,7 +60,8 @@ static inline uint32_t bgr888_to_rgb565_pair(const uint8_t * __restrict__ src,
  
  #elif ((defined(__clang_major__) && __clang_major__ >= 4) \
          || (defined(__GNUC__) && __GNUC__ >= 5)) \
--       && __BYTE_ORDER__ != __ORDER_BIG_ENDIAN__
-+       && __BYTE_ORDER__ != __ORDER_BIG_ENDIAN__ \
+-       && (!defined(__BYTE_ORDER__) || __BYTE_ORDER__ != __ORDER_BIG_ENDIAN__)
++       && (!defined(__BYTE_ORDER__) || __BYTE_ORDER__ != __ORDER_BIG_ENDIAN__) \
 +       && !defined(__EMSCRIPTEN__)
  
  #include <assert.h>
